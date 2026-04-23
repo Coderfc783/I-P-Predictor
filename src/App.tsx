@@ -184,29 +184,31 @@ function WealthApp() {
       'Debt Funds': 0
     };
 
-    // 1. THE BASE SHIELD
+    // 1. THE BASE SHIELD (Protection layer)
     if (riskLevel <= 5) {
-      const shield = (10 - riskLevel) * 10;
-      allocations['Bank Schemes'] = shield;
-      allocations['Metals'] = 0; 
+      const totalShield = (10 - riskLevel) * 10;
+      // We prioritize Bank Schemes for the "message" protection, but keep Metals as a separate hedge
+      allocations['Bank Schemes'] = totalShield * 0.8; 
+      allocations['Metals'] = Math.max(10, totalShield * 0.2); 
     } else {
       allocations['Bank Schemes'] = 15;
-      allocations['Metals'] = 0;
+      allocations['Metals'] = 10; // Minimum Metals for any portfolio
     }
 
     // 5. STABILITY LAYER (Debt)
-    if (riskLevel >= 4 && riskLevel <= 8) {
-      allocations['Debt Funds'] = 20;
+    if (riskLevel <= 7) {
+      allocations['Debt Funds'] = Math.max(15, (8 - riskLevel) * 5);
     }
 
-    // 3. HEDGING (F&O) - Priority add-on
-    if (riskLevel > 7) {
-      allocations['F&O'] = 5;
+    // 3. ALPHA & HEDGING (F&O) - Priority add-on for hedging downside
+    // Let's make F&O appear from Risk 6+ as a tactical hedge
+    if (riskLevel >= 6) {
+      allocations['F&O'] = (riskLevel - 5) * 2.5; // Scaled allocation (2.5% to 12.5%)
     }
 
     // 4. INFLATION OFFSET (Estates)
-    if (inflationRate > 5) {
-      allocations['Estates'] = 10;
+    if (inflationRate > 4) {
+      allocations['Estates'] = Math.max(5, (inflationRate - 3) * 2);
     }
 
     // 2. GROWTH ENGINE (Remaining)
